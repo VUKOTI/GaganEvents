@@ -18,10 +18,10 @@
   "rewrites": [
     { "source": "/sitemap-events.xml", "destination": "/api" },
     { "source": "/api/:path*", "destination": "/api" },
-    { "source": "/events/:slug", "destination": "/spa.html" },
-    { "source": "/theme/:id", "destination": "/spa.html" },
-    { "source": "/admin", "destination": "/spa.html" },
-    { "source": "/admin/:path*", "destination": "/spa.html" }
+    { "source": "/events/:slug", "destination": "/spa" },
+    { "source": "/theme/:id", "destination": "/spa" },
+    { "source": "/admin", "destination": "/spa" },
+    { "source": "/admin/:path*", "destination": "/spa" }
   ],
   "headers": [
     {
