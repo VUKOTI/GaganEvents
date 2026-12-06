@@ -76,10 +76,19 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   );
 
   if (me.isError) {
+    // The API answered with a specific problem (e.g. missing settings, database down): show it.
+    const err = me.error;
+    const serverProblem = err instanceof ApiError && err.status >= 500 ? err : null;
     return (
       <FullScreenMessage>
-        <p className="font-semibold text-foreground">The admin panel can't reach the server.</p>
-        <p className="text-sm text-muted-foreground">Check that the API is running, then try again.</p>
+        <p className="font-semibold text-foreground">
+          {serverProblem ? "The server reported a problem." : "The admin panel can't reach the server."}
+        </p>
+        {serverProblem ? (
+          <p className="max-w-xl whitespace-pre-line text-sm text-muted-foreground">{serverProblem.message}</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Check that the API is running, then try again.</p>
+        )}
         <button type="button" onClick={() => me.refetch()} className="mt-2 rounded-full bg-charcoal px-5 py-2 text-sm font-semibold text-cream">
           Try again
         </button>

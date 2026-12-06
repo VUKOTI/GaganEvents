@@ -34,7 +34,9 @@ const envSchema = z.object({
   CRON_SECRET: z.string().trim().default(""),
 });
 
-class ConfigError extends Error {}
+class ConfigError extends Error {
+  name = "ConfigError";
+}
 
 /** Stop with a readable message: exit locally, throw (logged by Vercel) in a function. */
 function fail(problems) {
@@ -55,7 +57,7 @@ function loadConfig(env = process.env) {
   // to the Vite dev server.
   const corsOrigins = (cfg.CORS_ORIGIN ?? (production ? "" : "http://localhost:8080,http://127.0.0.1:8080"))
     .split(",")
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/+$/, "")) // "https://site.com/" -> "https://site.com"
     .filter(Boolean);
   if (production) {
     const bad = corsOrigins.filter((o) => !/^https:\/\/[^/\s]+$/i.test(o) || /localhost|127\.0\.0\.1/i.test(o));
