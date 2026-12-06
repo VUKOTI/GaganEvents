@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Ananya & Rohit",
+    "role": "",
+    "message": "Gagan Events made our dream Rajasthani wedding absolutely magical. From the elephant procession to the stunning mandap, every detail was perfection. Our guests are still talking about it months later!",
+    "eventSlug": "traditional-temple-theme-decor",
+    "featured": true,
+    "published": true
+  },
+  {
+    "name": "Priya & Arjun",
+    "role": "",
+    "message": "Our garden wedding was straight out of a fairytale. The flower arrangements were beyond anything we imagined, and dining under the stars was an experience our families will cherish forever. Thank you, Gagan Events!",
+    "eventSlug": "enchanted-garden-wedding",
+    "featured": true,
+    "published": true
+  },
+  {
+    "name": "Meera & Vikram",
+    "role": "",
+    "message": "Getting married with the ocean waves as our music was a dream come true. Gagan Events transformed the beach into the most romantic setting imaginable. Every sunset photo looks like it belongs in a magazine!",
+    "eventSlug": "beach-destination-wedding",
+    "featured": false,
+    "published": true
+  },
+  {
+    "name": "Kavya & Nikhil",
+    "role": "",
+    "message": "We wanted something different from the typical big Indian wedding, and Gagan Events delivered beyond our expectations. The minimalist design was sophisticated, elegant, and completely us. Pure perfection!",
+    "eventSlug": "modern-minimalist-wedding",
+    "featured": false,
+    "published": true
+  },
+  {
+    "name": "Simran & Raj",
+    "role": "",
+    "message": "The sangeet night organized by Gagan Events was absolutely incredible! The LED dance floor, the choreography help, the surprise performance — it was like being in our own Bollywood movie. Best night ever!",
+    "eventSlug": "sangeet-bollywood-night",
+    "featured": true,
+    "published": true
+  },
+  {
+    "name": "Nandini & Siddharth",
+    "role": "",
+    "message": "Our vintage wedding felt like a beautiful dream from another era. The antique chandeliers, the candlelight, the stunning floral arrangements — Gagan Events created something truly magical and timeless.",
+    "eventSlug": "vintage-classic-wedding",
+    "featured": false,
+    "published": true
+  },
+  {
+    "name": "Isha & Aditya",
+    "role": "",
+    "message": "Walking into our wedding venue felt like stepping into a magical forest from a storybook. The fairy lights, the mist, the flowers — everything was pure enchantment. Gagan Events created something we never knew was possible!",
+    "eventSlug": "enchanted-forest-wedding",
+    "featured": false,
+    "published": true
+  },
+  {
+    "name": "Rajesh Kumar",
+    "role": "CEO TechCorp",
+    "message": "Gagan Events managed our annual gala with absolute professionalism. The production quality was outstanding, the dining was five-star, and our board members were thoroughly impressed. A truly world-class event.",
+    "eventSlug": "corporate-gala-night",
+    "featured": true,
+    "published": true
+  },
+  {
+    "name": "Anika Shah",
+    "role": "Marketing Director",
+    "message": "Our product launch was the talk of the industry for weeks. The reveal sequence Gagan Events designed was absolutely spectacular — our social media engagement tripled overnight. Worth every penny!",
+    "eventSlug": "product-launch-event",
+    "featured": false,
+    "published": true
+  },
+  {
+    "name": "Priya Mehta",
+    "role": "HR Director GlobalCorp",
+    "message": "Our team felt like Hollywood stars at the awards ceremony. The red carpet, the stage production, the personalized trophies — Gagan Events turned our annual recognition event into the highlight of the year. Employee morale has never been higher!",
+    "eventSlug": "corporate-awards-ceremony",
+    "featured": false,
+    "published": true
+  }
+]

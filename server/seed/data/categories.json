@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "wedding",
+    "name": "Wedding",
+    "description": "Ceremonies, receptions, sangeet nights and destination weddings.",
+    "sortOrder": 0
+  },
+  {
+    "slug": "corporate",
+    "name": "Corporate",
+    "description": "Galas, product launches, awards nights and conferences.",
+    "sortOrder": 1
+  }
+]

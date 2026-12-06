@@ -1,0 +1,45 @@
+# Render Blueprint for the Gagan Events API (Express + Socket.IO).
+# Render → New → Blueprint → pick this repository. Values marked `sync: false`
+# are asked for when the blueprint is created (they are secrets or depend on
+# your domain); see gaganevents-main/README.md → "Deploy (Vercel + Render)".
+services:
+  - type: web
+    name: gagan-events-api
+    runtime: node
+    rootDir: server
+    # "free" sleeps after 15 idle minutes (the first visit then waits ~50 s and
+    # live updates pause). Switch to "starter" for an always-on API.
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Render's load balancer sits in front of the app.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SESSION_TTL_HOURS
+        value: "12"
+      - key: LOGIN_RATE_LIMIT_MAX
+        value: "10"
+      - key: CLOUDINARY_FOLDER
+        value: gagan-events
+      # e.g. mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/gagan-events?retryWrites=true&w=majority
+      - key: MONGODB_URI
+        sync: false
+      # Your website's addresses, comma-separated, e.g. https://gaganevents.com,https://www.gaganevents.com
+      - key: CORS_ORIGIN
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
