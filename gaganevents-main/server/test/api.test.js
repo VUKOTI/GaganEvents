@@ -229,6 +229,20 @@ describe("Gagan Events API", { skip: !mongoAvailable && "MongoDB not reachable" 
     assert.equal(wedding.rating.average, 4);
   });
 
+  test("serves an events sitemap with published events only", async () => {
+    for (const path of ["/sitemap-events.xml", "/api/sitemap-events.xml"]) {
+      const res = await fetch(`${baseUrl}${path}`);
+      assert.equal(res.status, 200, path);
+      assert.match(res.headers.get("content-type"), /application\/xml/);
+      const xml = await res.text();
+      assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
+      assert.ok(xml.includes(`<loc>${baseUrl}/events/garden-party</loc>`), "published event listed");
+      assert.ok(xml.includes(`<loc>${baseUrl}/events/corporate-gala</loc>`), "published event listed");
+      assert.ok(!xml.includes("hidden-event"), "unpublished events are not listed");
+      assert.match(xml, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+    }
+  });
+
   test("unknown routes return JSON 404", async () => {
     const { status, body } = await api("/api/nope");
     assert.equal(status, 404);

@@ -174,6 +174,7 @@ Every option is documented in [`server/.env.example`](server/.env.example).
 | `TRUST_PROXY` | | `1` on Vercel, else `0` | Number of proxies in front of the API, so rate limiting sees each visitor's real IP |
 | `CORS_ORIGIN` | | dev: `http://localhost:8080` | Only needed if a website on **another** domain calls this API. Comma-separated `https://` origins |
 | `PORT` | | `5000` | Local/self-hosted only: port for the API and Socket.IO |
+| `SITE_URL` | Once you have a domain | Vercel production domain | Public address used in canonical URLs, sitemaps and social previews, e.g. `https://www.gaganevents.com`. Read by both the build and the API |
 
 If any value is invalid, the API refuses to start and says which setting is wrong. On Vercel, this appears in the function logs.
 
@@ -187,6 +188,11 @@ See [`.env.example`](.env.example). On Vercel, none of these are needed.
 | `VITE_REALTIME` | `socket` (default) or `poll`. Builds on Vercel use `poll` automatically |
 | `VITE_API_URL` | Only if the API runs on a different domain from the website. Leave empty on Vercel |
 | `VITE_SOCKET_URL` | Optional: Socket.IO URL, if it differs from `VITE_API_URL` |
+| `VITE_GA_MEASUREMENT_ID` | Optional: Google Analytics 4 ID (`G-XXXXXXXXXX`). Analytics loads only when this is set |
+| `BING_SITE_VERIFICATION` | Optional: Bing Webmaster Tools `msvalidate.01` code, added to every page |
+| `GOOGLE_SITE_VERIFICATION` | Optional: an extra Search Console HTML-tag code (the existing one stays in `index.html`) |
+
+SEO (page titles, sitemaps, structured data, service pages and the blog) is described in [docs/SEO-GUIDE.md](docs/SEO-GUIDE.md).
 
 ## Live updates
 
@@ -373,6 +379,7 @@ The script asks for a password (at least 12 characters). Your local `server/.env
 
 1. In the Vercel project, open **Settings → Domains** and add `gaganevents.com` and `www.gaganevents.com`. Let Vercel redirect one to the other.
 2. At your domain provider, create the DNS records Vercel shows. That's usually an `A` record for the bare domain and a `CNAME` for `www`. HTTPS is set up automatically.
+3. Set `SITE_URL` (e.g. `https://www.gaganevents.com`, the address you redirect **to**) in **Settings → Environment Variables** and redeploy, so canonical URLs and sitemaps use your domain.
 
 ### 6. Check that everything works
 

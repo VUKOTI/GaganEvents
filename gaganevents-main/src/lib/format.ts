@@ -15,3 +15,8 @@ export function formatAverage(average: number) {
 export function formatCount(count: number) {
   return `${count.toLocaleString("en-IN")} ${count === 1 ? "rating" : "ratings"}`;
 }
+
+/** "2026-12-07" -> "7 December 2026" */
+export function formatPostDate(iso: string) {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+}

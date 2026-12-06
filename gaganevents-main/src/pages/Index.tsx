@@ -32,6 +32,9 @@ import RatingStars from "@/components/RatingStars";
 import { categoryLabel, formatAverage, formatCount } from "@/lib/format";
 import { EmptyState, ErrorState, EventGridSkeleton } from "@/components/QueryStates";
 import { Skeleton } from "@/components/ui/skeleton";
+import { homeSeo } from "@/seo/pages";
+import { SERVICES } from "@/seo/services";
+import { SITE_URL, useSeo } from "@/seo/useSeo";
 
 function summarize(categories: Category[] | undefined) {
   if (!categories) return null;
@@ -219,7 +222,7 @@ function CategoriesSection() {
                 >
                   <img
                     src={getImage(c.image, { width: 900 })}
-                    alt=""
+                    alt={`${c.name || categoryLabel(c.slug)} event decoration`}
                     loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
@@ -436,7 +439,46 @@ function WhyUsSection() {
 
 /* ------------------------------------------------------------------ Page */
 
+/* -------------------------------------------------------------- Services */
+
+function ServicesSection() {
+  return (
+    <section id="services" className="bg-accent/30 py-20" aria-labelledby="services-heading">
+      <div className="container mx-auto px-4 sm:px-6">
+        <SectionHeader
+          id="services-heading"
+          eyebrow="Our services"
+          title="Decoration & event services in Vijayawada"
+          description="Wedding, reception and sangeet décor, destination weddings, catering and corporate events across Andhra Pradesh & Telangana."
+          action={
+            <Link to="/services" className="inline-flex items-center gap-2 font-semibold text-gold-deep hover:gap-3 transition-all">
+              All services <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          }
+        />
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SERVICES.map((s) => (
+            <li key={s.slug}>
+              <Link
+                to={`/${s.slug}`}
+                className="group flex h-full flex-col rounded-2xl bg-card p-5 shadow-luxury ring-1 ring-border/60 transition-colors hover:ring-gold"
+              >
+                <h3 className="font-display text-lg font-semibold text-foreground">{s.name}</h3>
+                <span className="mt-1 flex-1 text-sm text-muted-foreground">{s.summary}</span>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-gold-deep group-hover:gap-2" aria-hidden="true">
+                  Learn more <ArrowRight size={14} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export default function Index() {
+  useSeo(homeSeo(SITE_URL));
   const { testimonials, cta } = useHomepage();
   const phone = usePrimaryPhone();
   return (
@@ -448,6 +490,7 @@ export default function Index() {
         <CategoriesSection />
         <FeaturedSection />
         <TopRatedSection />
+        <ServicesSection />
         <WhyUsSection />
 
         <section id="testimonials" className="bg-accent/30 py-20" aria-labelledby="testimonials-heading">

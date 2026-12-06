@@ -1,7 +1,9 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2023"],
+    "lib": ["ES2023", "DOM"],
+    /* vite.config.ts imports the shared SEO data in src/seo (prerendering) */
+    "types": ["node", "vite/client"],
     "module": "ESNext",
     "skipLibCheck": true,
 

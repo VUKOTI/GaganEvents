@@ -32,6 +32,9 @@ const envSchema = z.object({
     .regex(/^[A-Za-z0-9_\-/]*$/, "CLOUDINARY_FOLDER may only contain letters, numbers, _, - and /")
     .default("gagan-events"),
   CRON_SECRET: z.string().trim().default(""),
+  // Public website address for sitemap links, e.g. https://www.gaganevents.com
+  SITE_URL: z.string().trim().default(""),
+  VERCEL_PROJECT_PRODUCTION_URL: z.string().trim().default(""),
 });
 
 class ConfigError extends Error {
@@ -85,7 +88,15 @@ function loadConfig(env = process.env) {
     },
     cloudinary: cloudinaryConfig(cfg),
     cronSecret: cfg.CRON_SECRET,
+    siteUrl: siteUrlFrom(cfg.SITE_URL || cfg.VERCEL_PROJECT_PRODUCTION_URL),
   };
+}
+
+/** "gagan-events.vercel.app" or "https://site.com/" -> "https://site.com"; empty when unset. */
+function siteUrlFrom(value) {
+  if (!value) return "";
+  const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  return url.replace(/\/+$/, "");
 }
 
 /** Media uploads are enabled only when all three Cloudinary credentials are set. */

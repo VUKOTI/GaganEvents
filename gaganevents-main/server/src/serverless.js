@@ -31,6 +31,7 @@ function loadApp() {
       notify: createChangeFeedNotify(),
       media,
       cronSecret: config.cronSecret,
+      siteUrl: config.siteUrl,
     });
     return { app, config };
   })().catch((err) => {

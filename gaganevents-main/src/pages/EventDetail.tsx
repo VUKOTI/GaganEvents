@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, IndianRupee, Phone, Play, X } from "lucide-react";
@@ -16,6 +16,8 @@ import { EmptyState, ErrorState } from "@/components/QueryStates";
 import { useEvent, usePrimaryPhone, useTestimonials } from "@/hooks/useEventsApi";
 import { ApiError } from "@/lib/api";
 import { getImage, resolveImage } from "@/lib/images";
+import { eventDetailSeo, notFoundSeo } from "@/seo/pages";
+import { SITE_URL, useSeo } from "@/seo/useSeo";
 
 const isSafeYoutubeEmbed = (url: string) =>
   /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/[\w-]+/.test(url);
@@ -54,18 +56,19 @@ export default function EventDetail() {
   const reduceMotion = useReducedMotion();
   const phone = usePrimaryPhone();
 
-  useEffect(() => {
-    if (event) document.title = `${event.title} | Gagan Events`;
-    return () => {
-      document.title = "Gagan Events";
-    };
-  }, [event]);
+  const missing = isError && error instanceof ApiError && (error.isNotFound || error.code === "VALIDATION_ERROR");
+  useSeo(
+    event
+      ? eventDetailSeo(SITE_URL, event, getImage(event.heroImage, { width: 1200 }))
+      : missing
+        ? notFoundSeo(`/events/${slug ?? ""}`)
+        : null,
+  );
 
   let body: ReactNode;
   if (isPending) {
     body = <DetailSkeleton />;
   } else if (isError) {
-    const missing = error instanceof ApiError && (error.isNotFound || error.code === "VALIDATION_ERROR");
     body = (
       <div className="container mx-auto px-4 py-24 sm:px-6">
         {missing ? (
@@ -91,7 +94,7 @@ export default function EventDetail() {
         <section className="relative isolate flex min-h-[60vh] items-end overflow-hidden md:min-h-[70vh]">
           <motion.img
             src={getImage(event.heroImage)}
-            alt=""
+            alt={`${event.title} decoration by Gagan Events`}
             className="absolute inset-0 -z-10 h-full w-full object-cover"
             initial={reduceMotion ? false : { scale: 1.08 }}
             animate={{ scale: 1 }}
@@ -187,8 +190,9 @@ export default function EventDetail() {
                     >
                       <img
                         src={src}
-                        alt=""
+                        alt={`${event.title} – photo ${i + 1}`}
                         loading="lazy"
+                        decoding="async"
                         className="h-40 w-full object-cover transition-transform duration-500 group-hover:scale-110 md:h-64"
                       />
                     </button>

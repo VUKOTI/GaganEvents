@@ -7,8 +7,9 @@ import { usePrimaryPhone } from "@/hooks/useEventsApi";
 
 const navItems = [
   { label: "Home", to: "/" },
+  { label: "Services", to: "/services" },
   { label: "Events", to: "/events" },
-  { label: "Categories", to: "/#categories" },
+  { label: "Blog", to: "/blog" },
   { label: "Reviews", to: "/#testimonials" },
   { label: "Contact", to: "#contact" },
 ];

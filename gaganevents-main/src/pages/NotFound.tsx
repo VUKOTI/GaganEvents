@@ -2,9 +2,12 @@ import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { notFoundSeo } from "@/seo/pages";
+import { useSeo } from "@/seo/useSeo";
 
 const NotFound = () => {
   const location = useLocation();
+  useSeo(notFoundSeo(location.pathname));
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);

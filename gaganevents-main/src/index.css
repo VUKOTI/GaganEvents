@@ -167,3 +167,14 @@
      background: linear-gradient(90deg, transparent, hsl(43 74% 52%), transparent);
    }
  }
+/* Build-time page content (src/seo/prerender.ts): readable for crawlers and
+   for the moment before the app replaces it. */
+.prerender h1 { @apply mt-8 font-display text-3xl font-bold text-foreground md:text-4xl; }
+.prerender h2 { @apply mt-8 font-display text-2xl font-bold text-foreground; }
+.prerender h3 { @apply mt-5 text-lg font-semibold text-foreground; }
+.prerender p, .prerender ul, .prerender ol, .prerender address { @apply mt-3 text-foreground/80; }
+.prerender ul { @apply list-disc pl-6; }
+.prerender ol { @apply list-decimal pl-6; }
+.prerender a { @apply text-gold-deep underline-offset-4 hover:underline; }
+.prerender header nav a { @apply mr-4; }
+.prerender footer { @apply mt-12 border-t border-border pt-6; }

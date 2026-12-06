@@ -19,6 +19,7 @@ async function main() {
   const app = createApp({
     media,
     cronSecret: config.cronSecret,
+    siteUrl: config.siteUrl,
     corsOrigins: config.corsOrigins,
     ratingRateLimit: config.ratingRateLimit,
     trustProxy: config.trustProxy,

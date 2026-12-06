@@ -37,7 +37,7 @@ export default function EventCard({ event, headingLevel = "h3" }: { event: Event
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
           src={getImage(event.heroImage, { width: 900 })}
-          alt=""
+          alt={event.title}
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"

@@ -11,6 +11,8 @@ import { EmptyState, ErrorState, EventGridSkeleton } from "@/components/QuerySta
 import { useCategories, useInfiniteEvents } from "@/hooks/useEventsApi";
 import type { EventSort } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { EVENTS_PAGE, eventsSeo } from "@/seo/pages";
+import { SITE_URL, useSeo } from "@/seo/useSeo";
 
 const SORT_OPTIONS: { value: EventSort; label: string }[] = [
   { value: "featured", label: "Featured" },
@@ -22,6 +24,8 @@ const SORT_OPTIONS: { value: EventSort; label: string }[] = [
 const PAGE_SIZE = 9;
 
 export default function Events() {
+  // Filtered views (?category=, ?q=) share the canonical /events URL, so they don't compete as duplicates.
+  useSeo(eventsSeo(SITE_URL));
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const category = params.get("category") ?? "";
@@ -84,7 +88,7 @@ export default function Events() {
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
                 <h1 id="events-heading" className="font-display text-4xl font-bold text-foreground md:text-5xl">
-                  Explore events
+                  {EVENTS_PAGE.h1}
                 </h1>
                 <p className="mt-3 max-w-2xl text-muted-foreground">
                   Search our wedding and corporate event themes, filter by category and see live guest ratings.

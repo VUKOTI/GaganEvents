@@ -2,13 +2,16 @@ import { Link } from "react-router-dom";
 import { Heart, Instagram, Youtube, Facebook, Mail, Phone, MapPin, ExternalLink } from "lucide-react";
 import { useHomepage } from "@/hooks/useEventsApi";
 import { telHref } from "@/lib/siteContent";
+import { SERVICES } from "@/seo/services";
 
 const quickLinks = [
   { label: "Home", to: "/" },
+  { label: "All services", to: "/services" },
   { label: "All events", to: "/events" },
   { label: "Wedding themes", to: "/events?category=wedding" },
   { label: "Corporate events", to: "/events?category=corporate" },
   { label: "Client reviews", to: "/#testimonials" },
+  { label: "Ideas & guides", to: "/blog" },
 ];
 
 export default function Footer() {
@@ -30,7 +33,7 @@ export default function Footer() {
         Contact and site information
       </h2>
       <div className="container mx-auto px-4 sm:px-6">
-        <div className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3">
               <img src="/favicon.png" alt="" width={48} height={48} className="h-12 w-12 rounded-full" />
@@ -60,6 +63,19 @@ export default function Footer() {
               </ul>
             )}
           </div>
+
+          <nav aria-label="Services">
+            <h3 className="mb-4 font-display text-lg font-semibold text-cream">Services</h3>
+            <ul className="flex flex-col gap-2.5">
+              {SERVICES.map((s) => (
+                <li key={s.slug}>
+                  <Link to={`/${s.slug}`} className="text-cream/75 transition-colors hover:text-gold-light">
+                    {s.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <nav aria-label="Footer">
             <h3 className="mb-4 font-display text-lg font-semibold text-cream">Explore</h3>

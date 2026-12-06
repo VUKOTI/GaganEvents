@@ -8,6 +8,7 @@ import { isDatabaseReady } from "./db.js";
 import { createCategoriesRouter, createEventsRouter } from "./routes/events.js";
 import { createTestimonialsRouter } from "./routes/testimonials.js";
 import { createSiteRouter } from "./routes/site.js";
+import { createSitemapHandler } from "./routes/sitemap.js";
 import { createAdminRouter } from "./routes/admin/index.js";
 import { createSessionManager } from "./auth/session.js";
 import { createMediaService } from "./services/media.js";
@@ -39,6 +40,7 @@ export function createApp({
   isDbReady = isDatabaseReady,
   media = createMediaService(),
   cronSecret = "",
+  siteUrl = "",
 } = {}) {
   const notify = {
     ratingUpdated: notifyIn.ratingUpdated ?? onRatingUpdated ?? noop,
@@ -60,6 +62,11 @@ export function createApp({
     }),
   );
   app.use(express.json({ limit: "100kb" }));
+
+  // Events sitemap. Vercel rewrites /sitemap-events.xml to this function with
+  // the original path, so the route answers on both paths.
+  const sitemap = createSitemapHandler({ siteUrl });
+  app.get("/sitemap-events.xml", sitemap);
 
   app.get("/api/health", (_req, res) => {
     const database = isDbReady() ? "connected" : "disconnected";
@@ -99,6 +106,7 @@ export function createApp({
   app.use("/api/categories", createCategoriesRouter());
   app.use("/api/testimonials", createTestimonialsRouter());
   app.use("/api/site", createSiteRouter());
+  app.get("/api/sitemap-events.xml", sitemap);
 
   // Polling alternative to Socket.IO (used where live connections aren't
   // available, e.g. on Vercel): changes since the previous poll's `now`.
