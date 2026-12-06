@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import LiveIndicator from "@/components/LiveIndicator";
-import { getSocket } from "@/lib/realtime";
+import { onChange, onResync } from "@/lib/realtime";
 import { cn } from "@/lib/utils";
 import { useAdminAuth } from "./AdminAuth";
 import { adminApi } from "./adminApi";
@@ -48,7 +48,6 @@ const NAV: NavItem[] = [
 function useAdminLiveRefresh() {
   const queryClient = useQueryClient();
   useEffect(() => {
-    const socket = getSocket();
     const refreshRatings = () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "ratings"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] });
@@ -58,13 +57,15 @@ function useAdminLiveRefresh() {
       queryClient.invalidateQueries({ queryKey: ["admin", "events"] });
     };
     const refreshContent = () => queryClient.invalidateQueries({ queryKey: ["admin"], predicate: (q) => q.queryKey[1] !== "me" });
-    socket.on("rating:submitted", refreshRatings);
-    socket.on("rating:updated", refreshRatingStats);
-    socket.on("content:updated", refreshContent);
+    const offChange = onChange((name) => {
+      if (name === "rating:submitted") refreshRatings();
+      else if (name === "rating:updated") refreshRatingStats();
+      else refreshContent();
+    });
+    const offResync = onResync(refreshContent);
     return () => {
-      socket.off("rating:submitted", refreshRatings);
-      socket.off("rating:updated", refreshRatingStats);
-      socket.off("content:updated", refreshContent);
+      offChange();
+      offResync();
     };
   }, [queryClient]);
 }

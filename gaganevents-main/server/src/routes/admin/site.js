@@ -20,7 +20,7 @@ export function createAdminSiteRouter({ notify, media }) {
     ).lean();
     const kept = new Set(stringsIn(doc.content));
     await media.release(stringsIn(previous?.content).filter((url) => !kept.has(url)));
-    notify.contentUpdated({ type: "site" });
+    await notify.contentUpdated({ type: "site" });
     res.json({ data: { content: doc.content, updatedAt: doc.updatedAt } });
   });
 

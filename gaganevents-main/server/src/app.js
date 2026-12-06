@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -10,8 +11,16 @@ import { createSiteRouter } from "./routes/site.js";
 import { createAdminRouter } from "./routes/admin/index.js";
 import { createSessionManager } from "./auth/session.js";
 import { createMediaService } from "./services/media.js";
+import { MongoRateLimitStore } from "./rateLimitStore.js";
+import { readChanges } from "./changeFeed.js";
 
 const noop = () => {};
+
+function safeEqual(a, b) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
 
 /**
  * Build the Express application. Dependencies are injected so the app can be
@@ -29,6 +38,7 @@ export function createApp({
   onRatingUpdated,
   isDbReady = isDatabaseReady,
   media = createMediaService(),
+  cronSecret = "",
 } = {}) {
   const notify = {
     ratingUpdated: notifyIn.ratingUpdated ?? onRatingUpdated ?? noop,
@@ -46,7 +56,7 @@ export function createApp({
       origin: corsOrigins,
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "X-CSRF-Token", "X-File-Name"],
+      allowedHeaders: ["Content-Type", "X-CSRF-Token"],
     }),
   );
   app.use(express.json({ limit: "100kb" }));
@@ -71,6 +81,7 @@ export function createApp({
     limit: ratingRateLimit.max,
     standardHeaders: "draft-7",
     legacyHeaders: false,
+    store: new MongoRateLimitStore({ prefix: "rating" }),
     handler: (_req, res, _next, options) => {
       res.status(options.statusCode).json({
         error: {
@@ -88,6 +99,26 @@ export function createApp({
   app.use("/api/categories", createCategoriesRouter());
   app.use("/api/testimonials", createTestimonialsRouter());
   app.use("/api/site", createSiteRouter());
+
+  // Polling alternative to Socket.IO (used where live connections aren't
+  // available, e.g. on Vercel): changes since the previous poll's `now`.
+  app.get("/api/updates", async (req, res) => {
+    const raw = typeof req.query.since === "string" ? req.query.since : "";
+    const since = raw ? new Date(raw) : null;
+    const result = await readChanges(since && !Number.isNaN(since.getTime()) ? since : null);
+    res.set("Cache-Control", "no-store");
+    res.json({ data: result });
+  });
+
+  // Scheduled clean-up of unused Cloudinary uploads (Vercel Cron calls this
+  // with "Authorization: Bearer <CRON_SECRET>"). Disabled without a secret.
+  app.get("/api/cron/media-sweep", async (req, res) => {
+    const auth = String(req.get("authorization") ?? "");
+    if (!cronSecret || !safeEqual(auth, `Bearer ${cronSecret}`)) throw new HttpError(401, "UNAUTHENTICATED", "Not allowed.");
+    const removed = await media.sweepOrphans();
+    res.set("Cache-Control", "no-store");
+    res.json({ data: { removed } });
+  });
   app.use("/api/admin", createAdminRouter({ sessions, notify, media, loginRateLimitMax: auth.loginRateLimitMax }));
 
   app.use(notFoundHandler);

@@ -93,6 +93,13 @@ export interface AdminMedia {
   usedBy?: { type: "event" | "category" | "site"; id: string; label: string }[];
 }
 
+export interface MediaUploadTicket {
+  id: string;
+  uploadUrl: string;
+  fields: Record<string, string | number>;
+  maxBytes: number;
+}
+
 export interface PageMeta {
   page: number;
   limit: number;
@@ -123,9 +130,6 @@ let onUnauthorized: (() => void) | null = null;
 export function setCsrfToken(token: string) {
   csrfToken = token;
 }
-
-export const getCsrfToken = () => csrfToken;
-export const notifyUnauthorized = () => onUnauthorized?.();
 
 /** Called when the server reports the session has ended (expired, revoked). */
 export function setUnauthorizedHandler(handler: (() => void) | null) {
@@ -217,6 +221,9 @@ export const adminApi = {
   mediaConfig: (signal?: AbortSignal) => data(adminRequest<{ enabled: boolean; maxBytes: number }>("/media/config", { signal })),
   listMedia: (params: Record<string, string | number | undefined>, signal?: AbortSignal) =>
     adminRequest<AdminMedia[]>(`/media${qs(params)}`, { signal }) as Promise<Paged<AdminMedia, { enabled: boolean }>>,
+  startUpload: (filename: string) => data(adminRequest<MediaUploadTicket>("/media/uploads", { method: "POST", body: { filename: filename.slice(0, 300) } })),
+  completeUpload: (id: string, publicId: string) =>
+    data(adminRequest<AdminMedia>(`/media/uploads/${id}/complete`, { method: "POST", body: { publicId } })),
   deleteMedia: (id: string) => data(adminRequest<{ deleted: boolean }>(`/media/${id}`, { method: "DELETE" })),
 
   // team

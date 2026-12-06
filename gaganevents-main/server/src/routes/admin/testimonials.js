@@ -65,7 +65,7 @@ export function createAdminTestimonialsRouter({ notify }) {
     await assertEvent(body.event);
     const created = await Testimonial.create(body);
     const doc = await Testimonial.findById(created._id).populate(populateEvent).lean();
-    notify.contentUpdated({ type: "testimonials" });
+    await notify.contentUpdated({ type: "testimonials" });
     res.status(201).json({ data: serialize(doc) });
   });
 
@@ -77,7 +77,7 @@ export function createAdminTestimonialsRouter({ notify }) {
       .populate(populateEvent)
       .lean();
     if (!doc) throw notFound("Testimonial not found.");
-    notify.contentUpdated({ type: "testimonials" });
+    await notify.contentUpdated({ type: "testimonials" });
     res.json({ data: serialize(doc) });
   });
 
@@ -85,7 +85,7 @@ export function createAdminTestimonialsRouter({ notify }) {
     const { id } = objectIdParam.parse(req.params);
     const doc = await Testimonial.findByIdAndDelete(id).lean();
     if (!doc) throw notFound("Testimonial not found.");
-    notify.contentUpdated({ type: "testimonials" });
+    await notify.contentUpdated({ type: "testimonials" });
     res.json({ data: { deleted: true } });
   });
 

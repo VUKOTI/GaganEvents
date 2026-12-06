@@ -17,3 +17,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Old location of the API before it moved into gaganevents-main/server.
+# Safe to delete from disk once no dev server is running from it.
+/server/

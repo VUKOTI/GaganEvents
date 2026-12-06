@@ -1,18 +1,14 @@
 # Gagan Events
 
-Event discovery website with live guest ratings and a secure admin panel.
+Event discovery website with live guest ratings and a secure admin panel. The website and API are **one project** in [`gaganevents-main/`](gaganevents-main/), and it deploys to **Vercel** as a single project.
 
-| Folder | What | Deployed to |
-| --- | --- | --- |
-| [`gaganevents-main/`](gaganevents-main/) | Website and admin panel (React, Vite) | Vercel |
-| [`server/`](server/) | API (Express, MongoDB, Socket.IO, Cloudinary uploads) | Render ([`render.yaml`](render.yaml)) |
-
-**Full documentation:** [`gaganevents-main/README.md`](gaganevents-main/README.md). It covers local setup, admin access, image uploads, the API reference, and the step-by-step deploy guide ("Deploy (Vercel + Render, custom domain)").
+**Documentation:** [`gaganevents-main/README.md`](gaganevents-main/README.md). It covers local setup, admin access, image uploads, the API reference and the step-by-step Vercel deploy guide.
 
 Quick start (local):
 
 ```bash
 cd gaganevents-main
-npm install && npm run server:install
-npm run dev:all          # API on :5000, website on :8080
+npm install
+cp server/.env.example server/.env     # then set MONGODB_URI
+npm run dev:all                        # API on :5000, website on :8080
 ```

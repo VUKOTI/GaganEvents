@@ -38,7 +38,7 @@ export function createAdminCategoriesRouter({ notify, media }) {
   router.post("/", async (req, res) => {
     const body = createCategoryBody.parse(req.body ?? {});
     const category = await Category.create(body);
-    notify.contentUpdated({ type: "categories" });
+    await notify.contentUpdated({ type: "categories" });
     res.status(201).json({ data: serializeCategory(category.toObject()) });
   });
 
@@ -50,7 +50,7 @@ export function createAdminCategoriesRouter({ notify, media }) {
     const category = await Category.findByIdAndUpdate(id, { $set: body }, { new: true, runValidators: true }).lean();
     if (!category) throw notFound("Category not found.");
     if (before.image && before.image !== category.image) await media.release([before.image]);
-    notify.contentUpdated({ type: "categories" });
+    await notify.contentUpdated({ type: "categories" });
     res.json({ data: serializeCategory(category, await eventCounts()) });
   });
 
@@ -68,7 +68,7 @@ export function createAdminCategoriesRouter({ notify, media }) {
     }
     await Category.deleteOne({ _id: id });
     await media.release([category.image]);
-    notify.contentUpdated({ type: "categories" });
+    await notify.contentUpdated({ type: "categories" });
     res.json({ data: { deleted: true } });
   });
 

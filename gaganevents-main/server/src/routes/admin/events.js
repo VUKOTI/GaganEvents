@@ -86,7 +86,7 @@ export function createAdminEventsRouter({ notify, media }) {
     const body = createEventBody.parse(req.body ?? {});
     await assertCategoryExists(body.category);
     const event = await Event.create(body);
-    notify.contentUpdated({ type: "events", slug: event.slug });
+    await notify.contentUpdated({ type: "events", slug: event.slug });
     res.status(201).json({ data: serializeAdminEvent(event.toObject()) });
   });
 
@@ -99,7 +99,7 @@ export function createAdminEventsRouter({ notify, media }) {
     const event = await Event.findByIdAndUpdate(id, { $set: body }, { new: true, runValidators: true }).lean();
     const kept = new Set(eventImages(event));
     await media.release(eventImages(before).filter((url) => !kept.has(url)));
-    notify.contentUpdated({ type: "events", slug: event.slug, previousSlug: before.slug !== event.slug ? before.slug : undefined });
+    await notify.contentUpdated({ type: "events", slug: event.slug, previousSlug: before.slug !== event.slug ? before.slug : undefined });
     res.json({ data: serializeAdminEvent(event) });
   });
 
@@ -112,7 +112,7 @@ export function createAdminEventsRouter({ notify, media }) {
       Testimonial.updateMany({ event: event._id }, { $set: { event: null } }),
     ]);
     await media.release(eventImages(event));
-    notify.contentUpdated({ type: "events", slug: event.slug, deleted: true });
+    await notify.contentUpdated({ type: "events", slug: event.slug, deleted: true });
     res.json({
       data: { deleted: true, ratingsDeleted: ratings.deletedCount, testimonialsUnlinked: testimonials.modifiedCount },
     });

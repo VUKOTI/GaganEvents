@@ -18,6 +18,7 @@ async function main() {
   const media = createMediaService({ storage: config.cloudinary ? createCloudinaryStorage(config.cloudinary) : null });
   const app = createApp({
     media,
+    cronSecret: config.cronSecret,
     corsOrigins: config.corsOrigins,
     ratingRateLimit: config.ratingRateLimit,
     trustProxy: config.trustProxy,

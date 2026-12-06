@@ -22,7 +22,7 @@ import {
   type RatingUpdatePayload,
 } from "@/lib/api";
 import { getClientId } from "@/lib/clientId";
-import { getSocket, getStatus, subscribeStatus } from "@/lib/realtime";
+import { getStatus, onChange, onResync, subscribeStatus } from "@/lib/realtime";
 import { DEFAULT_HOMEPAGE, readCachedHomepage, telHref, writeCachedHomepage } from "@/lib/siteContent";
 
 export const queryKeys = {
@@ -173,20 +173,9 @@ export function useLiveRatingUpdates() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const socket = getSocket();
-    let hasConnected = socket.connected;
-
     const onUpdate = (payload: RatingUpdatePayload) => {
       if (!payload?.slug || !payload.rating) return;
       applyRatingUpdate(queryClient, payload.slug, payload.rating);
-    };
-    const onConnect = () => {
-      if (hasConnected) {
-        for (const key of [["events"], ["event"], ["event-rating"], ["categories"], ["testimonials"], ["site"], ["admin"]]) {
-          queryClient.invalidateQueries({ queryKey: key });
-        }
-      }
-      hasConnected = true;
     };
 
     // Admins changed content: refetch whatever this page is showing.
@@ -202,13 +191,19 @@ export function useLiveRatingUpdates() {
       }
     };
 
-    socket.on("rating:updated", onUpdate);
-    socket.on("content:updated", onContent);
-    socket.on("connect", onConnect);
+    const offChange = onChange((name, payload) => {
+      if (name === "rating:updated") onUpdate(payload as RatingUpdatePayload);
+      else if (name === "content:updated") onContent(payload as { type?: string });
+    });
+    // After a reconnect (or a long pause) refetch everything that shows ratings or content.
+    const offResync = onResync(() => {
+      for (const key of [["events"], ["event"], ["event-rating"], ["categories"], ["testimonials"], ["site"]]) {
+        queryClient.invalidateQueries({ queryKey: key });
+      }
+    });
     return () => {
-      socket.off("rating:updated", onUpdate);
-      socket.off("content:updated", onContent);
-      socket.off("connect", onConnect);
+      offChange();
+      offResync();
     };
   }, [queryClient]);
 }

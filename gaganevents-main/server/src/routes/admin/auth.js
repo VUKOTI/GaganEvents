@@ -5,6 +5,7 @@ import { HttpError } from "../../errors.js";
 import { burnPasswordCheck, hashPassword, passwordProblem, verifyPassword } from "../../auth/password.js";
 import { publicUser, requireAuth, requireCsrf, revokeSessions } from "../../auth/session.js";
 import { changePasswordBody, loginBody } from "../../adminValidation.js";
+import { MongoRateLimitStore } from "../../rateLimitStore.js";
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_MS = 15 * 60 * 1000;
@@ -17,6 +18,7 @@ export function createAuthRouter({ sessions, loginRateLimitMax }) {
     windowMs: 15 * 60 * 1000,
     limit: loginRateLimitMax,
     skipSuccessfulRequests: true,
+    store: new MongoRateLimitStore({ prefix: "login" }),
     standardHeaders: "draft-7",
     legacyHeaders: false,
     handler: (_req, res, _next, options) =>

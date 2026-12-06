@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Controller, useFieldArray, useForm, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -110,9 +110,22 @@ export default function EventEditorPage() {
   const { errors, isDirty } = formState;
   const sections = useFieldArray({ control, name: "featureSections" });
 
+  // Load the event into the form when it first arrives (or another event is
+  // opened). Background refetches never overwrite edits that aren't saved yet.
+  const loadedId = useRef<string | null>(null);
   useEffect(() => {
-    if (event.data) reset(toForm(event.data));
-  }, [event.data, reset]);
+    if (!event.data) return;
+    if (loadedId.current !== event.data.id || !form.formState.isDirty) {
+      reset(toForm(event.data));
+      loadedId.current = event.data.id;
+    }
+  }, [event.data, reset, form]);
+
+  // The same component stays mounted after "create" navigates to the new
+  // event's page: from then on the slug must no longer follow the title.
+  useEffect(() => {
+    if (!isNew) setSlugTouched(true);
+  }, [isNew]);
 
   // Default a new event to the first category.
   useEffect(() => {
@@ -147,6 +160,7 @@ export default function EventEditorPage() {
     mutationFn: (values: FormValues) => (isNew ? adminApi.createEvent(toPayload(values)) : adminApi.updateEvent(id!, toPayload(values))),
     onSuccess: (saved) => {
       invalidate();
+      loadedId.current = saved.id;
       reset(toForm(saved));
       if (isNew) {
         toast.success("Event created", { description: saved.published ? "It's live on the website." : "Saved as a draft — publish it when you're ready." });

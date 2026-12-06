@@ -7,6 +7,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   // Where the dev server forwards /api and /socket.io (the Express backend in /server).
   const apiTarget = env.VITE_DEV_API_PROXY || "http://localhost:5000";
+  // Vercel Functions can't hold Socket.IO connections, so builds on Vercel
+  // poll /api/updates for live changes instead (see src/lib/realtime.ts).
+  const realtime = env.VITE_REALTIME || (process.env.VERCEL ? "poll" : "socket");
 
   return {
     server: {
@@ -26,6 +29,9 @@ export default defineConfig(({ mode }) => {
         "/api": { target: apiTarget, changeOrigin: true },
         "/socket.io": { target: apiTarget, changeOrigin: true, ws: true },
       },
+    },
+    define: {
+      "import.meta.env.VITE_REALTIME": JSON.stringify(realtime),
     },
     plugins: [react()],
     resolve: {

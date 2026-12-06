@@ -29,7 +29,7 @@ export function createAdminRatingsRouter({ notify }) {
   /** Recalculate affected events from stored ratings and push the new numbers live. */
   const refresh = async (eventIds) => {
     const summaries = await recalculateMany(eventIds);
-    summaries.forEach((s) => notify.ratingUpdated(s));
+    await Promise.all(summaries.map((s) => notify.ratingUpdated(s)));
     return summaries;
   };
 
@@ -39,9 +39,12 @@ export function createAdminRatingsRouter({ notify }) {
     if (status) filter.status = status;
     if (event) filter.event = event;
     if (score) filter.score = score;
-    if (withComment === true) filter.comment = { $ne: "" };
-    if (withComment === false) filter.comment = "";
-    if (q) filter.comment = { $regex: escapeRegex(q), $options: "i" };
+    // Searching the text and the with/without-comment filter must both apply.
+    const comment = [];
+    if (withComment === true) comment.push({ comment: { $ne: "" } });
+    if (withComment === false) comment.push({ comment: "" });
+    if (q) comment.push({ comment: { $regex: escapeRegex(q), $options: "i" } });
+    if (comment.length) filter.$and = comment;
 
     const [items, total, counts] = await Promise.all([
       Rating.find(filter)

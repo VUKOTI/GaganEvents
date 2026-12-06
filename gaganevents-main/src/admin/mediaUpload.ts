@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { API_BASE_URL, ApiError, type ApiErrorDetail } from "@/lib/api";
-import { adminApi, getCsrfToken, notifyUnauthorized, type AdminMedia } from "./adminApi";
+import { adminApi, type AdminMedia, type MediaUploadTicket } from "./adminApi";
 
 /** Cloudinary's per-image limit (free plan) and the server's upload limit. */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -106,38 +105,46 @@ export async function prepareImage(file: File): Promise<{ blob: Blob; compressed
   throw new UploadError("This image is too large to compress under 10 MB. Try a smaller photo.");
 }
 
-/** Upload prepared image bytes, reporting progress (0–1). */
-export function uploadImage(blob: Blob, filename: string, onProgress?: (fraction: number) => void, signal?: AbortSignal) {
-  return new Promise<AdminMedia>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${API_BASE_URL}/api/admin/media`);
-    xhr.withCredentials = true;
-    xhr.responseType = "json";
-    xhr.setRequestHeader("Content-Type", blob.type || "application/octet-stream");
-    xhr.setRequestHeader("Accept", "application/json");
-    xhr.setRequestHeader("X-File-Name", encodeURIComponent(filename.slice(0, 200)));
-    const csrf = getCsrfToken();
-    if (csrf) xhr.setRequestHeader("X-CSRF-Token", csrf);
+/** Post the file straight to Cloudinary (no size limit from our API host), reporting progress. */
+function sendToCloudinary(upload: MediaUploadTicket, blob: Blob, filename: string, onProgress?: (fraction: number) => void, signal?: AbortSignal) {
+  return new Promise<{ public_id: string }>((resolve, reject) => {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(upload.fields)) form.append(key, String(value));
+    form.append("file", blob, filename);
 
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", upload.uploadUrl);
+    xhr.responseType = "json";
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     xhr.onload = () => {
-      const body = xhr.response as { data?: AdminMedia; error?: { code?: string; message?: string; details?: ApiErrorDetail[] } } | null;
-      if (xhr.status >= 200 && xhr.status < 300 && body?.data) return resolve(body.data);
-      if (xhr.status === 401) notifyUnauthorized();
-      const e = body?.error;
-      reject(new ApiError(xhr.status, e?.code ?? `HTTP_${xhr.status}`, e?.message ?? (xhr.status === 413 ? "Images must be 10 MB or smaller." : "The upload failed. Please try again."), e?.details ?? []));
+      const body = xhr.response as { public_id?: string; error?: { message?: string } } | null;
+      if (xhr.status >= 200 && xhr.status < 300 && body?.public_id) return resolve({ public_id: body.public_id });
+      const message = body?.error?.message;
+      reject(new UploadError(message ? `Cloudinary rejected the image: ${message}` : "The upload to Cloudinary failed. Please try again."));
     };
-    xhr.onerror = () => reject(new ApiError(0, "NETWORK_ERROR", "We couldn't reach the server. Check your connection and try again."));
+    xhr.onerror = () => reject(new UploadError("Couldn't reach Cloudinary. Check your connection and try again."));
     xhr.onabort = () => reject(new DOMException("Upload cancelled", "AbortError"));
     signal?.addEventListener("abort", () => xhr.abort(), { once: true });
-    xhr.send(blob);
+    xhr.send(form);
   });
+}
+
+/**
+ * Upload prepared image bytes: get a signed, single-use permission from our
+ * API, send the file to Cloudinary, then let the API verify and record it.
+ */
+export async function uploadImage(blob: Blob, filename: string, onProgress?: (fraction: number) => void, signal?: AbortSignal): Promise<AdminMedia> {
+  const ticket = await adminApi.startUpload(filename);
+  if (signal?.aborted) throw new DOMException("Upload cancelled", "AbortError");
+  const { public_id } = await sendToCloudinary(ticket, blob, filename, onProgress, signal);
+  return adminApi.completeUpload(ticket.id, public_id);
 }
 
 /** Compress if needed, then upload. */
 export async function prepareAndUpload(file: File, onProgress?: (stage: "compressing" | "uploading", fraction: number) => void, signal?: AbortSignal) {
   onProgress?.("compressing", 0);
   const { blob, compressed } = await prepareImage(file);
+  if (signal?.aborted) throw new DOMException("Upload cancelled", "AbortError");
   const name = compressed ? file.name.replace(/\.[^.]+$/, "") + (blob.type === "image/webp" ? ".webp" : ".jpg") : file.name;
   const media = await uploadImage(blob, name, (f) => onProgress?.("uploading", f), signal);
   return { media, compressed, originalBytes: file.size, uploadedBytes: blob.size };

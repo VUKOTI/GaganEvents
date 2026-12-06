@@ -141,9 +141,9 @@ export function createEventsRouter({ ratingLimiter, notify }) {
     const summary = toPublicSummary(await recalculateEventRating(event._id));
 
     const payload = { eventId: String(event._id), slug: event.slug, rating: summary };
-    notify.ratingUpdated(payload);
+    await notify.ratingUpdated(payload);
     // Lets the admin panel refresh its moderation queue; carries no rating content.
-    notify.ratingSubmitted({ slug: event.slug, status: rating.status });
+    await notify.ratingSubmitted({ slug: event.slug, status: rating.status });
 
     res.status(created ? 201 : 200).json({
       data: {
